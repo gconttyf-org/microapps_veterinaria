@@ -33,4 +33,4 @@ ENV DEVCONTAINER=true
 # Comandos habituales en NestJS:
 # npm run start:dev
 # npm run build
-#agy -c --dangerously-skip-permissions
+# agy -c --dangerously-skip-permissions

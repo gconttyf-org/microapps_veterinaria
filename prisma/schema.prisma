@@ -1,0 +1,226 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Veterinaria {
+  id         BigInt   @id @default(autoincrement())
+  nombre     String
+  slug       String   @unique
+  telefono   String?
+  correo     String?
+  direccion  String?
+  activo     Boolean  @default(true)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  usuarios   VeterinariaUsuario[]
+  clientes   Cliente[]
+  servicios  Servicio[]
+  veterinarios Veterinario[]
+  horarios   HorarioAtencion[]
+  campanas   CampanaPromocion[]
+  mascotas   Mascota[]
+  citas      Cita[]
+  vacunas    Vacuna[]
+
+  @@map("veterinarias")
+}
+
+model VeterinariaUsuario {
+  id            BigInt   @id @default(autoincrement())
+  veterinariaId BigInt   @map("veterinaria_id")
+  userId        String   @map("user_id") @db.Uuid
+  rol           String
+  activo        Boolean  @default(true)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  veterinaria Veterinaria @relation(fields: [veterinariaId], references: [id], onDelete: Cascade)
+
+  @@unique([veterinariaId, userId])
+  @@index([veterinariaId], map: "veterinaria_usuarios_veterinaria_id_idx")
+  @@index([userId], map: "veterinaria_usuarios_user_id_idx")
+  @@map("veterinaria_usuarios")
+}
+
+model Cliente {
+  id            BigInt   @id @default(autoincrement())
+  veterinariaId BigInt   @map("veterinaria_id")
+  userId        String?  @map("user_id") @db.Uuid
+  nombre        String
+  telefonoMovil String   @map("telefono_movil")
+  correo        String
+  fechaRegistro DateTime @default(now()) @map("fecha_registro") @db.Timestamptz(6)
+
+  veterinaria Veterinaria @relation(fields: [veterinariaId], references: [id], onDelete: Cascade)
+  mascotas    Mascota[]
+
+  @@unique([id, veterinariaId])
+  @@unique([veterinariaId, correo])
+  @@index([veterinariaId], map: "clientes_veterinaria_id_idx")
+  @@map("clientes")
+}
+
+model Mascota {
+  id              BigInt    @id @default(autoincrement())
+  veterinariaId   BigInt    @map("veterinaria_id")
+  clienteId       BigInt    @map("cliente_id")
+  nombre          String
+  especie         String
+  raza            String?
+  fechaNacimiento DateTime? @map("fecha_nacimiento") @db.Date
+  sexo            String?
+  pesoKg          Decimal?  @map("peso_kg") @db.Decimal(5, 2)
+  notas           String?
+  activo          Boolean   @default(true)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  veterinaria Veterinaria @relation(fields: [veterinariaId], references: [id], onDelete: Cascade)
+  cliente     Cliente     @relation(fields: [clienteId, veterinariaId], references: [id, veterinariaId], onDelete: Cascade)
+  citas       Cita[]
+  vacunas     Vacuna[]
+
+  @@unique([id, veterinariaId])
+  @@index([veterinariaId], map: "mascotas_veterinaria_id_idx")
+  @@index([clienteId, veterinariaId], map: "mascotas_cliente_tenant_idx")
+  @@map("mascotas")
+}
+
+model Servicio {
+  id              BigInt   @id @default(autoincrement())
+  veterinariaId   BigInt   @map("veterinaria_id")
+  nombre          String
+  descripcion     String?
+  categoria       String
+  duracionMinutos Int      @default(30) @map("duracion_minutos")
+  precio          Decimal  @default(0) @db.Decimal(10, 2)
+  activo          Boolean  @default(true)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  veterinaria Veterinaria        @relation(fields: [veterinariaId], references: [id], onDelete: Cascade)
+  campanas    CampanaPromocion[]
+  citas       Cita[]
+
+  @@unique([id, veterinariaId])
+  @@index([veterinariaId], map: "servicios_veterinaria_id_idx")
+  @@map("servicios")
+}
+
+model Veterinario {
+  id            BigInt   @id @default(autoincrement())
+  veterinariaId BigInt   @map("veterinaria_id")
+  nombre        String
+  especialidad  String?
+  activo        Boolean  @default(true)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  veterinaria Veterinaria       @relation(fields: [veterinariaId], references: [id], onDelete: Cascade)
+  horarios    HorarioAtencion[]
+  citas       Cita[]
+  vacunas     Vacuna[]
+
+  @@unique([id, veterinariaId])
+  @@index([veterinariaId], map: "veterinarios_veterinaria_id_idx")
+  @@map("veterinarios")
+}
+
+model HorarioAtencion {
+  id               BigInt   @id @default(autoincrement())
+  veterinariaId    BigInt   @map("veterinaria_id")
+  veterinarioId    BigInt   @map("veterinario_id")
+  diaSemana        Int      @map("dia_semana") @db.SmallInt
+  horaInicio       DateTime @map("hora_inicio") @db.Time(6)
+  horaFin          DateTime @map("hora_fin") @db.Time(6)
+  intervaloMinutos Int      @default(30) @map("intervalo_minutos")
+  activo           Boolean  @default(true)
+
+  veterinaria Veterinaria @relation(fields: [veterinariaId], references: [id], onDelete: Cascade)
+  veterinario Veterinario @relation(fields: [veterinarioId, veterinariaId], references: [id, veterinariaId], onDelete: Cascade)
+
+  @@index([veterinariaId], map: "horarios_atencion_veterinaria_id_idx")
+  @@index([veterinarioId, veterinariaId], map: "horarios_vet_tenant_idx")
+  @@map("horarios_atencion")
+}
+
+model CampanaPromocion {
+  id                  BigInt   @id @default(autoincrement())
+  veterinariaId       BigInt   @map("veterinaria_id")
+  titulo              String
+  descripcion         String?
+  tipo                String
+  servicioId          BigInt?  @map("servicio_id")
+  descuentoPorcentaje Decimal? @map("descuento_porcentaje") @db.Decimal(5, 2)
+  precioPromocional   Decimal? @map("precio_promocional") @db.Decimal(10, 2)
+  codigoPromo         String?  @map("codigo_promo")
+  fechaInicio         DateTime @map("fecha_inicio") @db.Date
+  fechaFin            DateTime @map("fecha_fin") @db.Date
+  imagenUrl           String?  @map("imagen_url")
+  activo              Boolean  @default(true)
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  veterinaria Veterinaria @relation(fields: [veterinariaId], references: [id], onDelete: Cascade)
+  servicio    Servicio?   @relation(fields: [servicioId, veterinariaId], references: [id, veterinariaId], onDelete: SetNull)
+  citas       Cita[]
+
+  @@unique([id, veterinariaId])
+  @@index([veterinariaId], map: "campanas_promociones_veterinaria_id_idx")
+  @@index([servicioId, veterinariaId], map: "campanas_servicio_tenant_idx")
+  @@map("campanas_promociones")
+}
+
+model Cita {
+  id            BigInt   @id @default(autoincrement())
+  veterinariaId BigInt   @map("veterinaria_id")
+  mascotaId     BigInt   @map("mascota_id")
+  servicioId    BigInt?  @map("servicio_id")
+  veterinarioId BigInt?  @map("veterinario_id")
+  promocionId   BigInt?  @map("promocion_id")
+  fecha         DateTime @db.Date
+  hora          DateTime @db.Time(6)
+  estado        String   @default("pendiente")
+  motivo        String?
+  notas         String?
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  veterinaria Veterinaria       @relation(fields: [veterinariaId], references: [id], onDelete: Cascade)
+  mascota     Mascota           @relation(fields: [mascotaId, veterinariaId], references: [id, veterinariaId], onDelete: Cascade)
+  servicio    Servicio?         @relation(fields: [servicioId, veterinariaId], references: [id, veterinariaId], onDelete: Restrict)
+  veterinario Veterinario?      @relation(fields: [veterinarioId, veterinariaId], references: [id, veterinariaId], onDelete: SetNull)
+  promocion   CampanaPromocion? @relation(fields: [promocionId, veterinariaId], references: [id, veterinariaId], onDelete: SetNull)
+  vacunas     Vacuna[]
+
+  @@unique([id, veterinariaId])
+  @@index([veterinariaId, fecha], map: "citas_veterinaria_fecha_idx")
+  @@index([mascotaId, veterinariaId], map: "citas_mascota_tenant_idx")
+  @@index([servicioId, veterinariaId], map: "citas_servicio_tenant_idx")
+  @@index([veterinarioId, veterinariaId], map: "citas_veterinario_tenant_idx")
+  @@index([promocionId, veterinariaId], map: "citas_promocion_tenant_idx")
+  @@map("citas")
+}
+
+model Vacuna {
+  id              BigInt    @id @default(autoincrement())
+  veterinariaId   BigInt    @map("veterinaria_id")
+  mascotaId       BigInt    @map("mascota_id")
+  citaId          BigInt?   @map("cita_id")
+  veterinarioId   BigInt?   @map("veterinario_id")
+  tipo            String
+  fechaAplicacion DateTime  @map("fecha_aplicacion") @db.Date
+  proximaFecha    DateTime? @map("proxima_fecha") @db.Date
+  lote            String?
+  notas           String?
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  veterinaria Veterinaria  @relation(fields: [veterinariaId], references: [id], onDelete: Cascade)
+  mascota     Mascota      @relation(fields: [mascotaId, veterinariaId], references: [id, veterinariaId], onDelete: Cascade)
+  cita        Cita?        @relation(fields: [citaId, veterinariaId], references: [id, veterinariaId], onDelete: SetNull)
+  veterinario Veterinario? @relation(fields: [veterinarioId, veterinariaId], references: [id, veterinariaId], onDelete: SetNull)
+
+  @@index([veterinariaId], map: "vacunas_veterinaria_id_idx")
+  @@index([mascotaId, veterinariaId], map: "vacunas_mascota_tenant_idx")
+  @@index([citaId, veterinariaId], map: "vacunas_cita_tenant_idx")
+  @@index([veterinarioId, veterinariaId], map: "vacunas_veterinario_tenant_idx")
+  @@map("vacunas")
+}

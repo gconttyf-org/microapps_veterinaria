@@ -1,0 +1,208 @@
+# ==============================================================================
+# RUTAS API REST - VETERINARIA API (Base URL: http://localhost:3000/api)
+# ==============================================================================
+# NOTA DE SEGURIDAD:
+# Todas las rutas (excepto /api/auth/*) requieren cabecera:
+#   Authorization: Bearer <accessToken>
+# Primero ejecuta el login para obtener tu accessToken y expórtalo en tu shell:
+#   export TOKEN="REEMPLAZAR_CON_ACCESS_TOKEN_DEL_LOGIN"
+
+# ------------------------------------------------------------------------------
+# 0. SWAGGER / OPENAPI
+# ------------------------------------------------------------------------------
+
+# Interfaz Swagger UI (usa el botón "Authorize" para pegar el accessToken)
+#   http://localhost:3000/api/docs
+# Especificación OpenAPI JSON:
+#   http://localhost:3000/api/docs-json
+curl -X GET http://localhost:3000/api/docs-json
+
+
+# ------------------------------------------------------------------------------
+# 1. AUTH (Públicas - NO requieren Bearer Token)
+# ------------------------------------------------------------------------------
+
+# Registro de usuario de veterinaria
+curl -X POST http://localhost:3000/api/auth/registro \
+  -H "Content-Type: application/json" \
+  -d '{
+    "veterinariaId": 1,
+    "correo": "dra.lopez@sanroque.vet",
+    "clave": "MiClaveSegura123",
+    "rol": "veterinario"
+  }'
+
+# Login de usuario de veterinaria (devuelve accessToken para el resto de endpoints)
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "correo": "dra.lopez@sanroque.vet",
+    "clave": "MiClaveSegura123",
+    "veterinariaId": 1
+  }'
+
+# Solicitar recuperación de contraseña (envía correo vía Supabase)
+curl -X POST http://localhost:3000/api/auth/recuperar-clave \
+  -H "Content-Type: application/json" \
+  -d '{
+    "correo": "dra.lopez@sanroque.vet",
+    "redirectTo": "http://localhost:5173/reset-password"
+  }'
+
+# Restablecer contraseña usando el accessToken de recuperación
+curl -X POST http://localhost:3000/api/auth/restablecer-clave \
+  -H "Content-Type: application/json" \
+  -d '{
+    "accessToken": "REEMPLAZAR_CON_ACCESS_TOKEN_DE_RECUPERACION",
+    "nuevaClave": "NuevaClaveSegura456"
+  }'
+
+
+# ------------------------------------------------------------------------------
+# 2. HEALTH (Protegida - Requiere Bearer Token)
+# ------------------------------------------------------------------------------
+
+# Verificar estado del servidor
+curl -X GET http://localhost:3000/api/health \
+  -H "Authorization: Bearer $TOKEN"
+
+
+# ------------------------------------------------------------------------------
+# 3. USUARIOS DE VETERINARIA (Protegidas - Requieren Bearer Token)
+# ------------------------------------------------------------------------------
+
+# Listar usuarios de la veterinaria
+curl -X GET http://localhost:3000/api/veterinarias/1/usuarios \
+  -H "Authorization: Bearer $TOKEN"
+
+# Obtener detalle de un usuario de la veterinaria
+curl -X GET http://localhost:3000/api/veterinarias/1/usuarios/1 \
+  -H "Authorization: Bearer $TOKEN"
+
+# Actualizar usuario de veterinaria (todos los campos son opcionales)
+curl -X PATCH http://localhost:3000/api/veterinarias/1/usuarios/1 \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "correo": "nuevo.correo@sanroque.vet",
+    "clave": "NuevaClaveSegura789",
+    "rol": "admin",
+    "activo": true
+  }'
+
+# Bloquear usuario de veterinaria (en lugar de eliminar)
+curl -X PATCH http://localhost:3000/api/veterinarias/1/usuarios/1/bloquear \
+  -H "Authorization: Bearer $TOKEN"
+
+# Desbloquear usuario de veterinaria
+curl -X PATCH http://localhost:3000/api/veterinarias/1/usuarios/1/desbloquear \
+  -H "Authorization: Bearer $TOKEN"
+
+
+# ------------------------------------------------------------------------------
+# 4. CLIENTES (Protegidas - Requieren Bearer Token)
+# ------------------------------------------------------------------------------
+
+# Crear cliente
+curl -X POST http://localhost:3000/api/veterinarias/1/clientes \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "Carlos Pérez",
+    "telefonoMovil": "+51 987654321",
+    "correo": "carlos.perez@example.com"
+  }'
+
+# Listar clientes de la veterinaria
+curl -X GET http://localhost:3000/api/veterinarias/1/clientes \
+  -H "Authorization: Bearer $TOKEN"
+
+# Obtener detalle de un cliente
+curl -X GET http://localhost:3000/api/veterinarias/1/clientes/1 \
+  -H "Authorization: Bearer $TOKEN"
+
+# Actualizar cliente (campos opcionales)
+curl -X PATCH http://localhost:3000/api/veterinarias/1/clientes/1 \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "Carlos Pérez Gómez",
+    "telefonoMovil": "+51 999888777"
+  }'
+
+
+# ------------------------------------------------------------------------------
+# 5. MASCOTAS (Protegidas - Requieren Bearer Token)
+# ------------------------------------------------------------------------------
+
+# Crear mascota
+curl -X POST http://localhost:3000/api/veterinarias/1/mascotas \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "clienteId": 1,
+    "nombre": "Firulais",
+    "especie": "perro",
+    "raza": "Golden Retriever",
+    "fechaNacimiento": "2023-05-10",
+    "sexo": "macho",
+    "pesoKg": 24.5,
+    "notas": "Alérgico al pollo"
+  }'
+
+# Listar mascotas activas de la veterinaria
+curl -X GET http://localhost:3000/api/veterinarias/1/mascotas \
+  -H "Authorization: Bearer $TOKEN"
+
+# Obtener detalle de una mascota
+curl -X GET http://localhost:3000/api/veterinarias/1/mascotas/1 \
+  -H "Authorization: Bearer $TOKEN"
+
+# Actualizar mascota (campos opcionales)
+curl -X PATCH http://localhost:3000/api/veterinarias/1/mascotas/1 \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "pesoKg": 25.2,
+    "notas": "Control de peso al día"
+  }'
+
+
+# ------------------------------------------------------------------------------
+# 6. CITAS (Protegidas - Requieren Bearer Token)
+# ------------------------------------------------------------------------------
+
+# Consultar horarios disponibles para una fecha (veterinarioId es opcional)
+curl -X GET "http://localhost:3000/api/veterinarias/1/citas/disponibilidad?fecha=2026-12-10&veterinarioId=1" \
+  -H "Authorization: Bearer $TOKEN"
+
+# Reservar cita
+curl -X POST http://localhost:3000/api/veterinarias/1/citas \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "mascotaId": 1,
+    "servicioId": 2,
+    "veterinarioId": 1,
+    "fecha": "2026-12-10",
+    "hora": "09:30",
+    "motivo": "Vacuna anual",
+    "notas": "Primera visita"
+  }'
+
+# Listar citas de la veterinaria
+curl -X GET http://localhost:3000/api/veterinarias/1/citas \
+  -H "Authorization: Bearer $TOKEN"
+
+# Obtener detalle de una cita
+curl -X GET http://localhost:3000/api/veterinarias/1/citas/1 \
+  -H "Authorization: Bearer $TOKEN"
+
+# Actualizar o cancelar cita (estados: pendiente, confirmada, en_curso, completada, cancelada, no_asistio)
+curl -X PATCH http://localhost:3000/api/veterinarias/1/citas/1 \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "estado": "confirmada",
+    "notas": "Confirmado por teléfono"
+  }'

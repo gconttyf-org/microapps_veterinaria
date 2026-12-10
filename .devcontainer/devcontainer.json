@@ -15,7 +15,8 @@
 	// "features": {},
 
 	// Use 'forwardPorts' to make a list of ports inside the container available locally.
-	"runArgs": ["--name", "MicroApps_Veterinaria", "-p", "5000:5000", "-p", "3000:3000", "--dns=8.8.8.8"],
+	"runArgs": ["--name", "MicroApps_Veterinaria", "-p", "3000:3000", "--dns=8.8.8.8"],
+	//"runArgs": ["--name", "MicroApps_Veterinaria", "-p", "5000:5000", "-p", "3000:3000", "--dns=8.8.8.8"],
 	//"forwardPorts": [3000, 5000],
 
 	// Comando que se ejecuta una vez creado el contenedor para instalar librerías
