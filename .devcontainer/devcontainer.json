@@ -1,0 +1,103 @@
+{
+	"name": "NestJS + Node.js",
+	"build": {
+		"dockerfile": "../Dockerfile",
+		"context": ".."
+	},
+
+	// 1. Define la carpeta de trabajo que quieres.
+	"workspaceFolder": "/app",
+
+	// 2. FUERZA el montaje de tus archivos a esa misma carpeta.
+    "workspaceMount": "source=${localWorkspaceFolder},target=/app,type=bind,consistency=cached",
+
+	// Features to add to the dev container. More info: https://containers.dev/features.
+	// "features": {},
+
+	// Use 'forwardPorts' to make a list of ports inside the container available locally.
+	"runArgs": ["--name", "MicroApps_Veterinaria", "-p", "5000:5000", "-p", "3000:3000", "--dns=8.8.8.8"],
+	//"forwardPorts": [3000, 5000],
+
+	// Comando que se ejecuta una vez creado el contenedor para instalar librerías
+	"postCreateCommand": "test -f package.json && npm install || true",
+
+	// Configure tool-specific properties.
+	"customizations": {
+		"vscode": {
+			"settings": { 
+				"editor.formatOnSave": true,
+				"editor.defaultFormatter": "esbenp.prettier-vscode"
+			},
+			"extensions": [
+				//### 📦 Ecosistema NPM y Node
+				"wix.vscode-import-cost",
+				"zmotivat0r.vscode-nestjs-snippets",
+				"kisstkondoros.vscode-gutter-preview",
+				"doggy8088.expressjs",
+				"rangav.vscode-thunder-client",
+				
+				//### 🐳 DevOps, Docker y Contenedores
+				"docker.docker",
+				"ms-azuretools.vscode-docker",
+				"formulahendry.docker-explorer",
+				"formulahendry.docker-extension-pack",
+				"ms-kubernetes-tools.vscode-kubernetes-tools",
+
+				//### 🌐 Desarrollo Remoto (Remote Development)
+				"ms-vscode-remote.remote-wsl",
+				"ms-vscode-remote.remote-containers",
+				"ms-azuretools.vscode-containers",
+
+				//### 🎨 Estilos para el IDE (Temas, Iconos y Estética)
+				//* **Temas de Color:**
+				"dracula-theme.theme-dracula",
+				"whizkydee.material-palenight-theme",
+				"zhuangtongfa.material-theme",
+				"johnpapa.winteriscoming",
+				"magicstack.chromodynamics",
+
+				//* **Utilidades Visuales:**
+				"pkief.material-icon-theme",
+				"johnpapa.vscode-peacock",
+
+				//### 🛠️ Formateadores, Linters y Calidad de Código (General)
+				"esbenp.prettier-vscode",
+				"dbaeumer.vscode-eslint",
+				"editorconfig.editorconfig",
+				"simontest.simontest",
+				"redhat.fabric8-analytics",
+				"yoavbls.pretty-ts-errors",
+
+				//### ⚡ Productividad y Utilidades Varias
+				"google.google-antigravity",
+				"ritwickdey.liveserver",
+				"humao.rest-client",
+				"christian-kohler.path-intellisense",
+				"steoates.autoimport",
+				"stringham.move-ts",
+				"formulahendry.auto-close-tag",
+				"formulahendry.auto-rename-tag",
+				"quicktype.quicktype",
+				"vitest.explorer",
+				"orta.vscode-jest",
+				"bradlc.vscode-tailwindcss",
+				"redhat.vscode-yaml",
+				"wholroyd.jinja",
+				"mikestead.dotenv",
+				"mechatroner.rainbow-csv",
+				"wayou.vscode-todo-highlight",
+				"rctay.karma-problem-matcher",
+				"obenjiro.arrr"
+			]
+		}
+	},
+	
+	//"overrideCommand": true,
+	//"command": "sleep infinity",
+	
+	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
+	// "remoteUser": "root"
+	// Usuario remoto (la imagen de microsoft usa 'vscode' por defecto)
+	//"remoteUser": "node",
+	"remoteUser": "node"	
+}
